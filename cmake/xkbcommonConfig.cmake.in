@@ -1,0 +1,32 @@
+@PACKAGE_INIT@
+
+# Components: xkbcommon, xkbcommon-x11 (when built), xkbregistry (when built).
+
+include(CMakeFindDependencyMacro)
+
+if(@_xkbcommon_built_x11@)
+    include("${CMAKE_CURRENT_LIST_DIR}/XkbcommonFindDeps.cmake")
+    _xkbcommon_find_xcb()
+    if(NOT XKBCOMMON_XCB_FOUND)
+        set(xkbcommon_FOUND FALSE)
+        set(xkbcommon_NOT_FOUND_MESSAGE "xkbcommon-x11 requires xcb and xcb-xkb")
+        return()
+    endif()
+endif()
+
+if(@_xkbcommon_built_xkbregistry@)
+    find_dependency(LibXml2)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/xkbcommonTargets.cmake")
+
+foreach(_xkb_component IN ITEMS xkbcommon xkbcommon-x11 xkbregistry)
+    if(TARGET xkbcommon::${_xkb_component})
+        set(xkbcommon_${_xkb_component}_FOUND TRUE)
+    else()
+        set(xkbcommon_${_xkb_component}_FOUND FALSE)
+    endif()
+endforeach()
+unset(_xkb_component)
+
+check_required_components(xkbcommon)
